@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modern Skincare Products</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-pink: #ff7eb9;
+            --light-pink: #ffd6e7;
+            --dark-pink: #ff5a9a;
+            --white: #ffffff;
+            --light-gray: #f8f8f8;
+            --medium-gray: #e0e0e0;
+            --dark-gray: #333333;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--light-gray);
+            padding: 40px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 30px;
+        }
+
+        .product-card {
+            background: var(--white);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+        }
+
+        .product-badge {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            background-color: var(--primary-pink);
+            color: white;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            z-index: 2;
+        }
+
+        .product-badge.bestseller {
+            background-color: var(--dark-pink);
+        }
+
+        .product-image {
+            width: 100%;
+            height: 280px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .product-info {
+            padding: 20px;
+            position: relative;
+        }
+
+        .product-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--dark-gray);
+            margin-bottom: 8px;
+        }
+
+        .product-price {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--dark-pink);
+            margin-bottom: 12px;
+        }
+
+        .product-rating {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .stars {
+            color: #ffc107;
+            font-size: 14px;
+            margin-right: 6px;
+        }
+
+        .rating-count {
+            font-size: 12px;
+            color: #888;
+        }
+
+        .product-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .wishlist-btn {
+            background: none;
+            border: none;
+            font-size: 18px;
+            color: #ccc;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+
+        .wishlist-btn.active {
+            color: var(--primary-pink);
+        }
+
+        .wishlist-btn:hover {
+            color: var(--primary-pink);
+        }
+
+        .add-to-cart-btn {
+            background-color: var(--primary-pink);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .add-to-cart-btn:hover {
+            background-color: var(--dark-pink);
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background-color: var(--white);
+            border-radius: 16px;
+            width: 90%;
+            max-width: 900px;
+            display: flex;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .modal-image {
+            width: 45%;
+            height: 500px;
+            object-fit: cover;
+        }
+
+        .modal-details {
+            width: 55%;
+            padding: 40px;
+            position: relative;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 24px;
+            color: #888;
+            cursor: pointer;
+            background: none;
+            border: none;
+        }
+
+        .modal-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--dark-gray);
+            margin-bottom: 15px;
+        }
+
+        .modal-price {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--dark-pink);
+            margin-bottom: 20px;
+        }
+
+        .modal-rating {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-stars {
+            color: #ffc107;
+            font-size: 16px;
+            margin-right: 8px;
+        }
+
+        .modal-description {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 25px;
+        }
+
+        .quantity-selector {
+            display: flex;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .quantity-btn {
+            width: 36px;
+            height: 36px;
+            background-color: var(--light-pink);
+            border: none;
+            font-size: 18px;
+            color: var(--dark-pink);
+            cursor: pointer;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .quantity-input {
+            width: 60px;
+            text-align: center;
+            font-size: 16px;
+            margin: 0 10px;
+            border: 1px solid var(--medium-gray);
+            border-radius: 4px;
+            padding: 8px;
+        }
+
+        .modal-add-to-cart {
+            background-color: var(--primary-pink);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 30px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            width: 100%;
+        }
+
+        .modal-add-to-cart:hover {
+            background-color: var(--dark-pink);
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .products-grid {
+                grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+                gap: 20px;
+            }
+
+            .product-image {
+                height: 220px;
+            }
+
+            .modal-content {
+                flex-direction: column;
+                max-height: 90vh;
+                overflow-y: auto;
+            }
+
+            .modal-image {
+                width: 100%;
+                height: 300px;
+            }
+
+            .modal-details {
+                width: 100%;
+                padding: 25px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 20px;
+            }
+
+            .products-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="products-grid">
+            <!-- Product Card 1 -->
+            <div class="product-card" onclick="openModal('product1')">
+                <div class="product-badge">New</div>
+                <img src="product1.png" alt="Hydrating Serum" class="product-image">
+                <div class="product-info">
+                    <h3 class="product-name">Glow Hydrating Serum</h3>
+                    <div class="product-price">$34.99</div>
+                    <div class="product-rating">
+                        <div class="stars">
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star-half-alt"></i>
+                        </div>
+                        <span class="rating-count">(128)</span>
+                    </div>
+                    <div class="product-actions">
+                        <button class="wishlist-btn" onclick="event.stopPropagation(); toggleWishlist(this)"><i class="far fa-heart"></i></button>
+                        <button class="add-to-cart-btn" onclick="event.stopPropagation(); addToCart('Glow Hydrating Serum', 34.99)">Add to Cart</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Product Card 2 -->
+            <div class="product-card" onclick="openModal('product2')">
+                <div class="product-badge bestseller">Bestseller</div>
+                <img src="product4.png" alt="Vitamin C Cream" class="product-image">
+                <div class="product-info">
+                    <h3 class="product-name">Vitamin C Brightening Cream</h3>
+                    <div class="product-price">$42.50</div>
+                    <div class="product-rating">
+                        <div class="stars">
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                        </div>
+                        <span class="rating-count">(256)</span>
+                    </div>
+                    <div class="product-actions">
+                        <button class="wishlist-btn" onclick="event.stopPropagation(); toggleWishlist(this)"><i class="far fa-heart"></i></button>
+                        <button class="add-to-cart-btn" onclick="event.stopPropagation(); addToCart('Vitamin C Brightening Cream', 42.50)">Add to Cart</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Product Card 3 -->
+            <div class="product-card" onclick="openModal('product3')">
+                <img src="product3.png" alt="Night Repair Mask" class="product-image">
+                <div class="product-info">
+                    <h3 class="product-name">Overnight Repair Mask</h3>
+                    <div class="product-price">$28.99</div>
+                    <div class="product-rating">
+                        <div class="stars">
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="far fa-star"></i>
+                        </div>
+                        <span class="rating-count">(87)</span>
+                    </div>
+                    <div class="product-actions">
+                        <button class="wishlist-btn" onclick="event.stopPropagation(); toggleWishlist(this)"><i class="far fa-heart"></i></button>
+                        <button class="add-to-cart-btn" onclick="event.stopPropagation(); addToCart('Overnight Repair Mask', 28.99)">Add to Cart</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Product Card 4 -->
+            <div class="product-card" onclick="openModal('product4')">
+                <div class="product-badge">New</div>
+                <img src="product2.png" alt="Cleansing Oil" class="product-image">
+                <div class="product-info">
+                    <h3 class="product-name">Gentle Cleansing Oil</h3>
+                    <div class="product-price">$24.99</div>
+                    <div class="product-rating">
+                        <div class="stars">
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star-half-alt"></i>
+                        </div>
+                        <span class="rating-count">(143)</span>
+                    </div>
+                    <div class="product-actions">
+                        <button class="wishlist-btn" onclick="event.stopPropagation(); toggleWishlist(this)"><i class="far fa-heart"></i></button>
+                        <button class="add-to-cart-btn" onclick="event.stopPropagation(); addToCart('Gentle Cleansing Oil', 24.99)">Add to Cart</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for Product Details -->
+    <div class="modal" id="productModal">
+        <div class="modal-content">
+            <img src="" alt="Product Image" class="modal-image" id="modalProductImage">
+            <div class="modal-details">
+                <button class="close-modal" onclick="closeModal()">&times;</button>
+                <h2 class="modal-title" id="modalProductName">Product Name</h2>
+                <div class="modal-price" id="modalProductPrice">$0.00</div>
+                <div class="modal-rating">
+                    <div class="modal-stars">
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star-half-alt"></i>
+                    </div>
+                    <span class="rating-count">(128 reviews)</span>
+                </div>
+                <p class="modal-description" id="modalProductDescription">
+                    This luxurious serum is formulated with hyaluronic acid and botanical extracts to deeply hydrate and plump the skin. Lightweight yet powerful, it absorbs quickly leaving your skin with a radiant, dewy glow. Perfect for all skin types, especially dry and dehydrated skin.
+                </p>
+                <div class="quantity-selector">
+                    <button class="quantity-btn" onclick="changeQuantity(-1)">-</button>
+                    <input type="number" class="quantity-input" value="1" min="1" id="productQuantity">
+                    <button class="quantity-btn" onclick="changeQuantity(1)">+</button>
+                </div>
+                <button class="modal-add-to-cart" onclick="addToCartFromModal()">Add to Cart</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sample product data
+        const products = {
+            product1: {
+                name: "Glow Hydrating Serum",
+                price: "$34.99",
+                image: "product1.png",
+                description: "This luxurious serum is formulated with hyaluronic acid and botanical extracts to deeply hydrate and plump the skin. Lightweight yet powerful, it absorbs quickly leaving your skin with a radiant, dewy glow. Perfect for all skin types, especially dry and dehydrated skin."
+            },
+            product2: {
+                name: "Vitamin C Brightening Cream",
+                price: "$42.50",
+                image: "product4.png",
+                description: "Our potent Vitamin C cream helps reduce the appearance of dark spots and uneven skin tone while boosting collagen production. Formulated with 15% stabilized Vitamin C, this cream delivers antioxidant protection and a brighter, more even complexion with regular use."
+            },
+            product3: {
+                name: "Overnight Repair Mask",
+                price: "$28.99",
+                image: "product3.png",
+                description: "Wake up to rejuvenated skin with our overnight repair mask. Infused with peptides and ceramides, this treatment works while you sleep to repair moisture barrier, reduce fine lines, and improve skin elasticity. Ideal for all skin types needing extra hydration and repair."
+            },
+            product4: {
+                name: "Gentle Cleansing Oil",
+                price: "$24.99",
+                image: "product2.png",
+                description: "Our gentle cleansing oil effectively removes makeup, sunscreen, and impurities without stripping the skin. Formulated with nourishing botanical oils, it transforms from oil to milk when emulsified, leaving skin clean, soft, and balanced. Suitable for all skin types, including sensitive."
+            }
+        };
+
+        // Modal functions
+        function openModal(productId) {
+            const product = products[productId];
+            document.getElementById('modalProductName').textContent = product.name;
+            document.getElementById('modalProductPrice').textContent = product.price;
+            document.getElementById('modalProductImage').src = product.image;
+            document.getElementById('modalProductDescription').textContent = product.description;
+            document.getElementById('productModal').style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            document.getElementById('productModal').style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+
+        // Quantity functions
+        function changeQuantity(change) {
+            const quantityInput = document.getElementById('productQuantity');
+            let newValue = parseInt(quantityInput.value) + change;
+            if (newValue < 1) newValue = 1;
+            quantityInput.value = newValue;
+        }
+
+        // Wishlist function
+        function toggleWishlist(button) {
+            button.classList.toggle('active');
+            button.innerHTML = button.classList.contains('active') ? 
+                '<i class="fas fa-heart"></i>' : '<i class="far fa-heart"></i>';
+        }
+
+        // Cart functions
+        function addToCart(productName, price) {
+            alert(`Added ${productName} to cart!`);
+            // In a real implementation, you would add to cart logic here
+        }
+
+        function addToCartFromModal() {
+            const productName = document.getElementById('modalProductName').textContent;
+            const quantity = document.getElementById('productQuantity').value;
+            alert(`Added ${quantity} ${productName}(s) to cart!`);
+            closeModal();
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('productModal');
+            if (event.target == modal) {
+                closeModal();
+            }
+        }
+    </script>
+</body>
+</html>
